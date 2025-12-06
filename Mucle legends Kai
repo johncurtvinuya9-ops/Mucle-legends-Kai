@@ -1,0 +1,91 @@
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+
+local localPlayer = Players.LocalPlayer
+local username = localPlayer.Name
+local userId = localPlayer.UserId
+
+local Player = Players.LocalPlayer
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VirtualUser = game:GetService("VirtualUser")
+local muscleEvent = Player:WaitForChild("muscleEvent")
+local antiAFKConnection
+
+
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local displayName = player.DisplayName
+if not displayName or displayName == "" then
+    displayName = player.Name
+end
+
+local title = ("KAI PAID")
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/SAixShi/speedhubx/refs/heads/main/library",true))()
+
+
+local farmTab = window:AddTab("Farm")
+local rockFolder = farmTab:AddFolder("Rock")
+local autoRockFolder = rockFolder:AddFolder("Auto Punch Rock")
+
+local function getTool()
+    local plr = game.Players.LocalPlayer
+    local char = plr.Character
+    for _, v in pairs(plr.Backpack:GetChildren()) do
+        if v.Name == "Punch" and char and char:FindFirstChild("Humanoid") then
+            char.Humanoid:EquipTool(v)
+        end
+    end
+    local muscleEvent = plr.muscleEvent
+    muscleEvent:FireServer("punch", "leftHand")
+    muscleEvent:FireServer("punch", "rightHand")
+end
+
+local rocks = {
+    {"Tiny Rock", "Tiny Island Rock", 0},
+    {"Starter Rock", "Starter Island Rock", 100},
+    {"Legend Beach Rock", "Legend Beach Rock", 5000},
+    {"Frozen Rock", "Frost Gym Rock", 150000},
+    {"Mythical Rock", "Mythical Gym Rock", 400000},
+    {"Eternal Rock", "Eternal Gym Rock", 750000},
+    {"Legend Rock", "Legend Gym Rock", 1000000},
+    {"Muscle King Rock", "Muscle King Gym Rock", 5000000},
+    {"Jungle Rock", "Ancient Jungle Rock", 10000000}
+}
+
+local function startRockFarm(durabilityReq)
+    task.spawn(function()
+        while getgenv().autoFarm do
+            task.wait()
+            local plr = game.Players.LocalPlayer
+            if not getgenv().autoFarm or not plr.Character then break end
+            if plr.Durability.Value >= durabilityReq then
+                for _, v in pairs(workspace.machinesFolder:GetDescendants()) do
+                    if v.Name == "neededDurability" and v.Value == durabilityReq then
+                        local char = plr.Character
+                        if char:FindFirstChild("LeftHand") and char:FindFirstChild("RightHand") then
+                            for _, hand in ipairs({"RightHand", "LeftHand"}) do
+                                firetouchinterest(v.Parent.Rock, char[hand], 0)
+                                firetouchinterest(v.Parent.Rock, char[hand], 1)
+                            end
+                            getTool()
+                        end
+                    end
+                end
+            end
+        end
+    end)
+end
+
+for _, info in ipairs(rocks) do
+    local label, rockName, dur = unpack(info)
+    autoRockFolder:AddSwitch(label, function(Value)
+        selectrock = rockName
+        getgenv().autoFarm = Value
+        if Value then startRockFarm(dur) end
+    end)
+end
+
+
